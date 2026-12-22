@@ -1,136 +1,103 @@
-# ✨ Animated ASCII Portrait
+# DevPix — ASCII Portraits
 
-Turn any photo into a **living portrait made of glowing ASCII characters**: it breathes,
-blinks, follows your cursor with its eyes, and its hair blows in the wind, strand by strand.
+Turn any portrait into a **living, breathing ASCII artwork** rendered in real time on a `<canvas>`. It blinks, follows your cursor with its eyes, reacts to light ripples, and moves hair strands in the wind — all wrapped in a minimal monochrome studio workspace.
 
-Plain HTML + CSS + JavaScript on a `<canvas>`. No libraries, no build step, no install, no
-server, and **your photo never leaves your computer**.
-
-Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for more AI builds like this.
+**100% client-side.** No frameworks, no build step, no server, and your photo never leaves your computer.
 
 ---
 
-## 1. Try it in 30 seconds
+## Features
 
-1. Download this repo (**Code → Download ZIP**, then unzip) or `git clone` it.
-2. Double-click **`index.html`** to open it in Chrome, Edge, Firefox or Safari.
-3. Click **Choose a photo** (or drop a photo onto the page).
-4. Press **`C`**, then click **the eye on the left of the screen**, **the eye on the right**, and
-   **the bottom of the chin**. Blinking and eye-tracking switch on.
+- **Minimal Monochrome Studio UI**: Pure `#000000` dark theme (with a `Paper` light mode), crisp typography, and an interactive 3D stippled tetrahedron on the landing canvas.
+- **Instant Demo Mode**: Click **Launch demo** to test the live engine with a built-in procedural portrait (pre-calibrated for blinking, eye tracking, breathing, and wind physics).
+- **Live Look Controls**:
+  - 6 color themes: `Obsidian`, `Paper`, `Monochrome`, `Phosphor`, `Amber`, `Glacier`
+  - Glyph ramp presets: `Classic`, `Fine`, `Blocks`, `Binary`, `Minimal`, or your own **Custom** character sequence
+  - Real-time sliders for cell size, local contrast, backdrop cutoff, edge feathering, bloom, film grain, vignette, and atmospheric fog
+- **Motion & Physics**:
+  - Natural blinking and cursor-tracking eye gaze
+  - Breathing motion and strand-level hair wind with an interactive **2D Wind Direction dial**
+  - Adjustable reveal duration, cursor spotlight, click ripples, and ambient dust
+- **Personalization & Calibration**:
+  - Guided **3-Point Calibration** (`Left Eye → Right Eye → Chin`) with live crosshairs and original-photo peek
+  - Editable **Studio Name** and optional **Canvas Signature Watermark** (bottom-left or bottom-right, baked into PNG exports)
+- **Zero-Setup Export**:
+  - Download a high-resolution **PNG snapshot** (`S`)
+  - Export a standalone **`my-portrait.js`** directly from the browser (no terminal required)
+  - Copy the raw settings JSON to your clipboard
 
-That's the whole portrait, live in your browser. Read on to make it permanent and fine-tune it.
+---
 
-## 2. Make it permanent (so it opens straight to your portrait)
+## Quick Start
 
-Browsers can't read the pixels of a local image file on their own, so a tiny script bakes
-your photo into a file the page can load. It needs [Node.js](https://nodejs.org) (no packages).
+1. Open **`index.html`** directly in Chrome, Edge, Firefox, or Safari.
+2. Click **Upload photo** (or drag and drop any JPG, PNG, or WebP onto the page), or click **Launch demo**.
+3. Press **`C`** (or click **Calibrate**) and click:
+   - The center of the **left eye**
+   - The center of the **right eye**
+   - The **bottom of the chin**
+4. Adjust the look, motion, and watermark in the **Inspector** panel on the right.
 
-1. Copy your photo into this folder, e.g. `my-photo.jpg`.
-2. In a terminal, in this folder, run:
-   ```bash
-   node tools/embed-photo.js my-photo.jpg
-   ```
-   This creates **`my-portrait.js`** (your photo + settings).
-3. Open `index.html`, press **`C`** and click your eyes and chin. The page shows a block of
-   `eyes: … face: …` settings (it's also copied to your clipboard).
-4. Open `my-portrait.js` in any text editor and replace the `eyes` and `face` lines at the top
-   with that block. Save and reload the page.
+---
 
-> 🔒 `my-portrait.js` and photo files are listed in `.gitignore`, so they are **never committed**.
-> Your photo stays private even if you push this repo to GitHub.
+## Make It Permanent (Auto-Load Your Portrait)
 
-## 3. Fine-tune it (optional)
+You can save your portrait so opening `index.html` loads it straight away in two ways:
 
-All settings live at the top of `my-portrait.js` (or `portrait.js`). Positions are fractions of
-the photo: `x` 0 = left edge → 1 = right edge, `y` 0 = top → 1 = bottom.
-Press **`D`** to see every setting drawn as green shapes over your photo.
+### Option A — From the Browser (Recommended)
+1. Open the **Personalize** tab in the Inspector.
+2. Click **Download my-portrait.js**.
+3. Place the downloaded `my-portrait.js` in the same folder as `index.html`.
 
-| Setting | What it does | Example |
-|---|---|---|
-| `eyes` | Eye centres and sizes, for blinking and gaze | set by pressing `C` |
-| `face` | Face oval; dark areas outside it are treated as hair | set by pressing `C` |
-| `wind` | Direction the hair blows: `x: 1` right, `x: -1` left, `y: -0.2` slightly up | `{ x: 1, y: -0.2 }` |
-| `body` | Dark clothing areas, so they breathe instead of blowing like hair | `[[[0.05,0.88],[0.2,0.87],[0.25,1],[0.05,1]]]` |
-| `hand` | Outline of a visible hand (polygon) | `[[0.23,0.55],[0.28,0.45],…]` |
-| `fingers` | Each finger as a line from knuckle to fingertip | `[[[0.23,0.55],[0.26,0.49],[0.29,0.46]], …]` |
+### Option B — Using Node.js CLI
+If you already have a photo file in this folder:
+```bash
+node tools/embed-photo.js my-photo.jpg
+```
+This generates **`my-portrait.js`** using the settings from `portrait.js` (or preserves your existing settings in `my-portrait.js`).
 
-To find coordinates for `body`, `hand` and `fingers`: open your photo in any image viewer that
-shows the cursor position, and divide by the photo's width/height. Or guess, press `D`, adjust.
-Leave them as `[]` if you don't need them.
+> Keep `my-portrait.js` and your personal photos out of version control if you don't want them published publicly.
 
-In `animated-ascii.js` you can also change:
+---
 
-| Constant | Default | Effect |
-|---|---|---|
-| `CHAR_SIZE` | `9.5` | Character height in px. Lower = more detail, higher = chunkier |
-| `RAMP` | `" .:-~=+*?!7%8@0"` | Characters from lightest to densest |
-| `REVEAL_SECONDS` | `3.4` | Length of the opening reveal |
+## Keyboard Shortcuts
 
-## Tips for the best result
-
-- **Background:** a plain white/light backdrop or a cut-out PNG with transparency works best.
-  The background is removed automatically, and loose flyaway hairs over it are kept as faint strokes.
-- **Lighting:** an evenly lit face with a clear contrast against the hair.
-- **Framing:** head and shoulders, face roughly in the upper middle. Landscape or portrait both work.
-- **Size:** around 700–1200 px wide is plenty; bigger photos just make `my-portrait.js` larger.
-
-## Controls
-
-| Do this | What happens |
+| Key | Action |
 |---|---|
-| Move the mouse | Gentle ripples and a soft spotlight follow the cursor; the eyes follow you |
-| Click / tap | A ripple spreads through the portrait |
-| `C` | Set-up: click eyes and chin |
-| `D` | Show the photo and all settings as green shapes |
-| `T` | Switch between dark (colour on black) and paper (colour ink on white) |
-| `S` | Save the current frame as a PNG |
-| `R` | Replay the reveal |
-| Drop a photo | Load a different photo instantly |
+| `Space` | Play / Pause animation |
+| `C` | Start 3-point eye & chin calibration |
+| `D` | Toggle geometry & original photo overlay |
+| `T` | Toggle Dark / Paper theme |
+| `R` | Replay the opening decode reveal |
+| `S` | Export current frame as PNG |
+| `H` | Hide UI / Zen mode |
+| `?` | Open shortcuts overlay |
+| `Esc` | Cancel calibration / close modal / exit Zen mode |
+| `Click` | Send a ripple across the portrait |
 
-## What's alive
+---
 
-- **Cinematic, borderless scene**: fills the window, fades in from black, starts close on the
-  eyes and pulls back; the portrait's edges feather into a drifting ASCII backdrop with a beam
-  of light, vignette, film grain and a soft glow
-- **Decoding reveal**: characters scramble, then settle, from the face outwards
-- **Breathing**: the lower body rises, widens slightly and sways
-- **Hair in the wind**: only some strands catch the wind (plus loose flyaways), pushed in the
-  `wind` direction and settling back, like real hair
-- **Flyaway hairs**: thin strands over the background drawn as faint `- / | \ ~` strokes
-- **Blinking** and **eyes that follow** your cursor
-- **Fingers**: each finger gets a bright core, a dark gap from its neighbour and a glint
-- **Shimmer**, dust, cursor ripples and click ripples; respects "reduce motion"
+## Tips for Best Results
 
-## Share your portrait
+- **Background**: Plain white/light backdrops or transparent PNG cutouts separate cleanly. Adjust **Backdrop Cutoff** in the Inspector for off-white backgrounds.
+- **Lighting**: Even lighting with clear contrast between face and hair produces the sharpest ASCII rendering.
+- **Framing**: Head-and-shoulders portraits sized around **700–1200 px** wide give the best balance of detail and performance.
 
-- **Privately:** zip the folder (including `my-portrait.js`) and send it. The receiver just
-  double-clicks `index.html`.
-- **As a public web page (GitHub Pages):** only if you're happy for your photo to be public,
-  delete the `my-portrait.js` line from `.gitignore`, commit it, push to GitHub, then go to
-  *Settings → Pages* and deploy from the main branch.
+---
 
-## Files
+## Project Structure
 
-| File | What it is |
+| File | Description |
 |---|---|
-| `index.html` | The page |
-| `style.css` | Layout, welcome screen and messages |
-| `animated-ascii.js` | Everything else: photo → characters, animation, interaction (commented) |
-| `portrait.js` | Default settings, no photo (safe to commit) |
-| `my-portrait.js` | *Created by you*: your photo + settings (git-ignored) |
-| `tools/embed-photo.js` | Bakes a photo into `my-portrait.js` |
+| `index.html` | Landing view, studio workspace, and inspector markup |
+| `style.css` | Monochrome design system, responsive layout, and dark/paper themes |
+| `animated-ascii.js` | ASCII renderer, 3D landing prism, animation physics, calibration, and exports |
+| `portrait.js` | Default portrait calibration settings (no image embedded) |
+| `my-portrait.js` | Optional local file with your embedded photo + settings |
+| `tools/embed-photo.js` | Optional Node.js script to bundle a photo into `my-portrait.js` |
 
-## How it works
-
-1. The photo is drawn onto a tiny hidden canvas, one pixel per character.
-2. Each pixel's brightness (with a local-contrast boost) picks a bold character from
-   ` .:-~=+*?!7%8@0`: hair becomes light strokes, skin becomes solid `8 @ 0`. Each character
-   takes the photo's own colour, and a blurred copy on top makes it glow.
-3. The background (transparent, or white connected to the photo's edge) is removed, and the
-   characters near the edge fade out over ~60px so there's no visible border.
-4. Every frame, each character gets small offsets for breathing, hair, cursor and ripples; eye
-   characters are swapped to move the pupils and close the lids.
+---
 
 ## License
 
-[MIT](LICENSE): free to use, change and share.
+[MIT](LICENSE) — free to use, modify, and share.
