@@ -98,6 +98,3 @@ This generates **`my-portrait.js`** using the settings from `portrait.js` (or pr
 
 ---
 
-## License
-
-[MIT](LICENSE) — free to use, modify, and share.
