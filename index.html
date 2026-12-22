@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevPix — ASCII Portraits</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body data-theme="dark">
+  <!-- Main canvas: 3D stippled prism on landing, living ASCII portrait when loaded -->
+  <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
+
+  <!-- Hidden file input shared across triggers -->
+  <input id="picker" type="file" accept="image/*" hidden />
+
+  <!-- Drag & drop overlay -->
+  <div id="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-box">
+      <p class="drop-title">Drop portrait image</p>
+      <p class="drop-sub">Processed locally on your device</p>
+    </div>
+  </div>
+
+  <!-- Landing / Welcome view (when no photo is loaded yet) -->
+  <div id="welcome" hidden>
+    <header class="v-nav">
+      <div class="v-nav-inner">
+        <div class="v-nav-left">
+          <a href="#" class="v-logo" id="welcome-brand" aria-label="Studio home">
+            <svg width="18" height="16" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+              <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+            </svg>
+            <span id="welcome-studio-name" class="v-logo-text" hidden>DevPix</span>
+          </a>
+          <nav class="v-links" aria-label="Workspace actions">
+            <button type="button" class="v-link" id="nav-demo">Demo</button>
+            <button type="button" class="v-link" id="nav-personalize">Personalize</button>
+            <button type="button" class="v-link" id="nav-shortcuts">Shortcuts</button>
+            <button type="button" class="v-link" id="nav-theme">Theme</button>
+          </nav>
+        </div>
+        <div class="v-nav-right">
+          <button type="button" class="v-btn-sm v-btn-outline" id="btn-top-demo">Live Demo</button>
+          <button type="button" class="v-btn-sm v-btn-outline" id="btn-top-personalize">Customize</button>
+          <label for="picker" class="v-btn-sm v-btn-solid">Choose Photo</label>
+        </div>
+      </div>
+    </header>
+
+    <main class="v-hero">
+      <div class="v-hero-grid">
+        <div class="v-hero-left">
+          <h1>ASCII<br />Portraits</h1>
+          <div class="v-hero-cta">
+            <label for="picker" class="v-pill v-pill-solid">Upload photo</label>
+            <button type="button" class="v-pill v-pill-outline" id="btn-demo">Launch demo</button>
+          </div>
+          <div id="welcome-personalize" class="v-personalize-box" hidden>
+            <div class="v-field">
+              <label for="wp-studio-name">Studio Name</label>
+              <input id="wp-studio-name" type="text" maxlength="24" placeholder="DevPix" />
+            </div>
+            <div class="v-field">
+              <label for="wp-signature">Canvas Watermark</label>
+              <input id="wp-signature" type="text" maxlength="36" placeholder="e.g. Crafted by You" />
+            </div>
+          </div>
+        </div>
+
+        <div class="v-hero-spacer" aria-hidden="true"></div>
+
+        <div class="v-hero-right">
+          <p>Runs locally in browser</p>
+          <p>Blinks, breathes &amp; tracks gaze</p>
+          <p>Drop any photo anywhere</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="v-strip">
+      <div class="v-strip-inner">
+        <span class="v-spec"><span>01</span> Auto Matting</span>
+        <span class="v-spec"><span>02</span> Eye Gaze</span>
+        <span class="v-spec"><span>03</span> Wind Physics</span>
+        <span class="v-spec"><span>04</span> Custom Ramps</span>
+        <span class="v-spec"><span>05</span> PNG Snapshot</span>
+        <span class="v-spec"><span>06</span> JS Export</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Active Portrait Studio Workspace -->
+  <div id="studio-ui" hidden>
+    <header id="top-hud" class="s-nav">
+      <div class="s-nav-left">
+        <button type="button" id="brand-pill" class="v-logo s-brand-btn" title="Studio settings">
+          <svg width="16" height="14" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+            <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+          </svg>
+          <span id="hud-studio-name">DevPix</span>
+        </button>
+        <span class="s-sep">/</span>
+        <span class="s-meta" id="hud-stats">READY</span>
+        <span id="status-pill" class="s-status" hidden>
+          <span id="status-text">PAUSED</span>
+        </span>
+      </div>
+
+      <div class="s-nav-right">
+        <label for="picker" class="v-btn-sm v-btn-outline">Photo</label>
+        <button type="button" id="btn-peek" class="v-btn-sm v-btn-outline"
+          title="Compare original photo">Original</button>
+        <button type="button" id="btn-calibrate" class="v-btn-sm v-btn-outline"
+          title="Calibrate eyes & chin (C)">Calibrate</button>
+        <button type="button" id="btn-toggle-drawer" class="v-btn-sm v-btn-outline is-active"
+          title="Toggle Inspector">Inspector</button>
+        <button type="button" id="btn-export-png" class="v-btn-sm v-btn-solid" title="Save PNG (S)">Export PNG</button>
+      </div>
+    </header>
+
+    <!-- Minimal bottom-left transport strip -->
+    <div id="bottom-dock" class="s-transport" aria-label="Playback and quick actions">
+      <button type="button" id="btn-play-pause" class="s-key-btn" title="Play / Pause (Space)">
+        <kbd>Space</kbd>
+        <span id="label-play-pause">Pause</span>
+      </button>
+      <button type="button" id="btn-replay" class="s-key-btn" title="Replay reveal (R)">
+        <kbd>R</kbd>
+        <span>Replay</span>
+      </button>
+      <button type="button" id="btn-cycle-theme" class="s-key-btn" title="Toggle Dark / Paper (T)">
+        <kbd>T</kbd>
+        <span>Theme</span>
+      </button>
+      <button type="button" id="btn-zen" class="s-key-btn" title="Hide UI / Zen Mode (H)">
+        <kbd>H</kbd>
+        <span>Hide UI</span>
+      </button>
+      <button type="button" id="btn-shortcuts" class="s-key-btn" title="All shortcuts (?)">
+        <kbd>?</kbd>
+      </button>
+    </div>
+
+    <!-- Edge-docked monochrome Inspector Sidebar -->
+    <aside id="studio-drawer" class="s-drawer" aria-label="Studio controls">
+      <div class="s-drawer-head">
+        <div class="s-tabs" role="tablist">
+          <button type="button" role="tab" class="tab-btn is-active" data-tab="look" aria-selected="true">Look</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="motion" aria-selected="false">Motion</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="personal"
+            aria-selected="false">Personalize</button>
+        </div>
+        <button type="button" id="btn-close-drawer" class="s-close" title="Close inspector"
+          aria-label="Close inspector">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="s-drawer-body">
+        <!-- LOOK -->
+        <section id="tab-look" class="tab-pane is-active">
+          <div class="s-group">
+            <div class="s-label">Theme</div>
+            <div class="palette-grid" id="palette-grid"></div>
+          </div>
+
+          <div class="s-group">
+            <div class="s-label">Character Ramp</div>
+            <div class="chip-grid" id="ramp-presets"></div>
+            <div class="v-field">
+              <label for="input-custom-ramp">Custom sequence</label>
+              <input id="input-custom-ramp" type="text" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="s-group">
+            <div class="s-label">Sampling &amp; Matting</div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Cell Size</span><output id="val-char-size">9.5 px</output></div>
+              <input id="ctrl-char-size" type="range" min="5.5" max="15" step="0.5" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Local Contrast</span><output id="val-contrast">1.6</output></div>
+              <input id="ctrl-contrast" type="range" min="0.4" max="2.6" step="0.1" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Backdrop Cutoff</span><output id="val-bg-cutoff">0.80</output></div>
+              <input id="ctrl-bg-cutoff" type="range" min="0.55" max="0.96" step="0.01" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Edge Feather</span><output id="val-feather">60 px</output></div>
+              <input id="ctrl-feather" type="range" min="0" max="100" step="5" />
+            </div>
+          </div>
+
+          <div class="s-group">
+            <div class="s-label">Optics</div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Bloom</span><output id="val-bloom">60%</output></div>
+              <input id="ctrl-bloom" type="range" min="0" max="1.4" step="0.05" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Film Grain</span><output id="val-grain">5%</output></div>
+              <input id="ctrl-grain" type="range" min="0" max="0.16" step="0.01" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Vignette</span><output id="val-vignette">60%</output></div>
+              <input id="ctrl-vignette" type="range" min="0" max="1" step="0.05" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Backdrop Fog</span><output id="val-backdrop">100%</output></div>
+              <input id="ctrl-backdrop" type="range" min="0" max="1.5" step="0.1" />
+            </div>
+          </div>
+        </section>
+
+        <!-- MOTION -->
+        <section id="tab-motion" class="tab-pane" hidden>
+          <div class="s-group">
+            <div class="s-label">Timing &amp; Physics</div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Reveal Duration</span><output id="val-reveal">3.4 s</output></div>
+              <input id="ctrl-reveal" type="range" min="0.8" max="6.0" step="0.2" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Breathing</span><output id="val-breath">1.0x</output></div>
+              <input id="ctrl-breath" type="range" min="0" max="2.0" step="0.1" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Hair Wind</span><output id="val-wind-power">1.0x</output></div>
+              <input id="ctrl-wind-power" type="range" min="0" max="2.2" step="0.1" />
+            </div>
+          </div>
+
+          <div class="s-group">
+            <div class="s-label-row">
+              <span class="s-label">Wind Direction</span>
+              <button type="button" id="btn-reset-wind" class="s-link">Reset</button>
+            </div>
+            <div class="wind-widget">
+              <div id="wind-pad" class="wind-pad" role="application" aria-label="Drag to set wind vector">
+                <div class="wind-crosshair"></div>
+                <div id="wind-vector-line" class="wind-vector-line"></div>
+                <div id="wind-dot" class="wind-dot"></div>
+              </div>
+              <div class="wind-info">
+                <div class="wind-readout" id="val-wind-vec">x: 1.00, y: -0.20</div>
+                <p>Drag inside dial to steer hair &amp; flyaways.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-group">
+            <div class="s-label">Behaviors</div>
+            <label class="toggle-row">
+              <span>Auto Blinking</span>
+              <input id="chk-blink" type="checkbox" checked />
+              <span class="switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Cursor Eye Tracking</span>
+              <input id="chk-gaze" type="checkbox" checked />
+              <span class="switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Spotlight &amp; Ripples</span>
+              <input id="chk-cursor-fx" type="checkbox" checked />
+              <span class="switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Ambient Dust</span>
+              <input id="chk-dust" type="checkbox" checked />
+              <span class="switch"></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- PERSONALIZE -->
+        <section id="tab-personal" class="tab-pane" hidden>
+          <div class="s-group">
+            <div class="s-label">Identity &amp; Stamp</div>
+            <div class="v-field">
+              <label for="input-studio-name">Studio Name</label>
+              <input id="input-studio-name" type="text" maxlength="24" placeholder="DevPix" />
+            </div>
+            <div class="v-field">
+              <label for="input-signature">Canvas Signature</label>
+              <input id="input-signature" type="text" maxlength="36" placeholder="e.g. Crafted by You" />
+            </div>
+            <div class="v-field">
+              <label for="select-sig-pos">Signature Placement</label>
+              <select id="select-sig-pos">
+                <option value="off">Hidden</option>
+                <option value="bl">Bottom Left</option>
+                <option value="br">Bottom Right</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="s-group">
+            <div class="s-label">Face &amp; Eye Alignment</div>
+            <button type="button" id="btn-start-calib" class="v-btn-sm v-btn-outline full">3-Point Calibrate
+              (C)</button>
+            <label class="toggle-row" style="margin-top:8px">
+              <span>Geometry Overlay (D)</span>
+              <input id="chk-debug" type="checkbox" />
+              <span class="switch"></span>
+            </label>
+            <pre id="calib-readout" class="code-box"></pre>
+          </div>
+
+          <div class="s-group">
+            <div class="s-label">Export</div>
+            <div class="export-stack">
+              <button type="button" id="btn-save-png-panel" class="v-btn-sm v-btn-solid full">Download PNG (S)</button>
+              <button type="button" id="btn-download-js" class="v-btn-sm v-btn-outline full">Download
+                my-portrait.js</button>
+              <button type="button" id="btn-copy-config" class="v-btn-sm v-btn-outline full">Copy Settings JSON</button>
+              <button type="button" id="btn-reset-all" class="v-btn-sm v-btn-danger full">Reset Defaults</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Calibration Stepper Bar -->
+  <div id="calib-hud" class="calib-hud" hidden aria-live="polite">
+    <div class="calib-steps">
+      <span id="calib-step-1" class="calib-step is-active">1. Left Eye</span>
+      <span class="calib-sep">/</span>
+      <span id="calib-step-2" class="calib-step">2. Right Eye</span>
+      <span class="calib-sep">/</span>
+      <span id="calib-step-3" class="calib-step">3. Chin</span>
+    </div>
+    <p id="calib-instruction" class="calib-msg">Click the centre of the eye on the left side of the screen.</p>
+    <div class="calib-actions">
+      <button type="button" id="btn-calib-peek" class="v-btn-sm v-btn-outline">Peek Photo</button>
+      <button type="button" id="btn-calib-undo" class="v-btn-sm v-btn-outline" disabled>Undo</button>
+      <button type="button" id="btn-calib-cancel" class="v-btn-sm v-btn-outline">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Zen Exit -->
+  <button type="button" id="zen-exit" class="v-btn-sm v-btn-outline zen-exit" hidden title="Exit Zen Mode (H)">
+    Show UI <kbd>H</kbd>
+  </button>
+
+  <!-- Shortcuts Dialog -->
+  <div id="shortcuts-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="modal-head">
+        <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
+        <button type="button" id="btn-close-shortcuts" class="s-close" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="shortcut-grid">
+        <div class="shortcut-item"><span>Play / Pause</span><kbd>Space</kbd></div>
+        <div class="shortcut-item"><span>Calibrate eyes &amp; chin</span><kbd>C</kbd></div>
+        <div class="shortcut-item"><span>Geometry overlay</span><kbd>D</kbd></div>
+        <div class="shortcut-item"><span>Dark / Paper theme</span><kbd>T</kbd></div>
+        <div class="shortcut-item"><span>Replay reveal</span><kbd>R</kbd></div>
+        <div class="shortcut-item"><span>Export PNG</span><kbd>S</kbd></div>
+        <div class="shortcut-item"><span>Hide UI / Zen</span><kbd>H</kbd></div>
+        <div class="shortcut-item"><span>Send ripple</span><kbd>Click</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="portrait.js"></script>
+  <script src="my-portrait.js" onerror="this.remove()"></script>
+  <script src="animated-ascii.js"></script>
+</body>
+
+</html>
